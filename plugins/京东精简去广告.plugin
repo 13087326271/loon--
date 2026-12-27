@@ -1,0 +1,46 @@
+#!name = 京东精简去广告
+#!desc = 京东 App 精简去广告：拦截广告/日志域名、清理开屏弹窗与推广楼层，并每天 8:05 自动签到领京豆。首次使用请打开一次京东 App 抓取登录状态（仅存手机本地）。
+#!author = Muse
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-25
+#!tag = 京东,去广告,签到
+#!type = normal
+
+[Argument]
+cleanAds = switch,true,type=boolean,tag=去广告,desc=清理响应中的广告字段并拦截广告域名
+cleanFloors = switch,true,type=boolean,tag=精简推广楼层,desc=清理弹窗、开屏与推广楼层字段
+signNotify = switch,true,type=boolean,tag=签到提醒,desc=签到成功或已签到时发送通知（失败始终通知）
+
+[Rule]
+# 京东广告投放与联盟域名（已避开现有订阅已拦截的域名）
+DOMAIN-SUFFIX,x.jd.com,REJECT
+DOMAIN-SUFFIX,ad.jd.com,REJECT
+DOMAIN-SUFFIX,ads.jd.com,REJECT
+DOMAIN-SUFFIX,dsp.jd.com,REJECT
+DOMAIN-SUFFIX,adx.jd.com,REJECT
+DOMAIN-SUFFIX,ssp.jd.com,REJECT
+DOMAIN-SUFFIX,rtb.jd.com,REJECT
+DOMAIN-SUFFIX,jdmedia.jd.com,REJECT
+DOMAIN-SUFFIX,mediav.jd.com,REJECT
+DOMAIN-SUFFIX,union.jd.com,REJECT
+DOMAIN-SUFFIX,cps.jd.com,REJECT
+DOMAIN-SUFFIX,jcap.jd.com,REJECT
+# 京东日志与统计上报域名
+DOMAIN-SUFFIX,log.jd.com,REJECT
+DOMAIN-SUFFIX,stat.jd.com,REJECT
+DOMAIN-SUFFIX,ja.jd.com,REJECT
+DOMAIN-SUFFIX,analytics.jd.com,REJECT
+DOMAIN-SUFFIX,track.jd.com,REJECT
+DOMAIN-SUFFIX,lk.jd.com,REJECT
+
+[Rewrite]
+# 开屏与弹窗类接口直接返回空对象，避免开屏广告与活动弹窗
+request if ${cleanAds} == true && ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(splash|start|welcome|popup|getPopup|adInfo|getAd|launchAd)/ then reject_dict(200)
+
+[Script]
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\// then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-clean.js", {${cleanAds}, ${cleanFloors}}) with enable=${cleanAds}, requires_body=true, timeout=10, tag="京东去广告"
+request if ${url} ~= /^https:\/\/(api\.m|me-api|m)\.jd\.com\// then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-sign.js", {${signNotify}}) with timeout=10, tag="京东抓取登录状态"
+cron "5 8 * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-sign.js", {${signNotify}}) with timeout=30, tag="京东签到"
+
+[Mitm]
+hostname = api.m.jd.com, me-api.jd.com, m.jd.com

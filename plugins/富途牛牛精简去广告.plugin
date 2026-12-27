@@ -1,0 +1,24 @@
+#!name = 富途牛牛精简去广告
+#!desc = 基于 2026-12-26 凌晨抓包记录：拦截富途日志/埋点上报域名，图片与静态资源走直连省代理流量。行情、交易、登录域名不做任何改动，仍走原策略。
+#!author = Muse
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-26
+#!tag = 富途牛牛,去广告,精简
+#!type = normal
+
+[Rule]
+# 日志与埋点上报（抓包中 collect 55 次、dedog-report 9 次、dedog-server 3 次，均为上报类）
+DOMAIN-SUFFIX,collect.futunn.com,REJECT
+DOMAIN-SUFFIX,dedog-report.futunn.com,REJECT
+DOMAIN-SUFFIX,dedog-server.futunn.com,REJECT
+# 图片与静态资源直连（抓包中这部分约 38MB 走了美国代理节点，直连省流量；仅图片/静态，不含行情与接口）
+DOMAIN-SUFFIX,static.futunn.com,DIRECT
+DOMAIN-SUFFIX,nnqimage.futunn.com,DIRECT
+DOMAIN-SUFFIX,pubimg.futunn.com,DIRECT
+DOMAIN-SUFFIX,avatar.futunn.com,DIRECT
+DOMAIN-SUFFIX,newsfile.futunn.com,DIRECT
+DOMAIN-SUFFIX,usnewsfile.futunn.com,DIRECT
+DOMAIN-SUFFIX,emoticon.futunn.com,DIRECT
+DOMAIN-SUFFIX,industry-chain-img.futunn.com,DIRECT
+DOMAIN-SUFFIX,fegostatic.futunn.com,DIRECT
+DOMAIN-SUFFIX,cdn.futustatic.com,DIRECT
