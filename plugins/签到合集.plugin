@@ -1,5 +1,5 @@
 #!name = 签到合集
-#!desc = 10 个在用签到合集：微博超话、中国移动、中国联通、小黑盒、百度网盘、高德、什么值得买、海底捞、京东、HiFiTi。每天 11:30 一条汇总通知。Cookie 失效时打开「抓取开关」进对应 App 抓取，抓完关掉。
+#!desc = 11 个在用签到合集：微博超话、中国移动、中国联通、小黑盒、百度网盘、高德、什么值得买、海底捞、京东、HiFiTi、B站大会员。每天 11:30 一条汇总通知。Cookie 失效时打开「抓取开关」进对应 App 抓取，抓完关掉。
 #!author = Muse
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-28
@@ -20,14 +20,16 @@ smzdm = switch,true,type=boolean,tag=什么值得买签到
 haidilao = switch,true,type=boolean,tag=海底捞签到
 jd = switch,true,type=boolean,tag=京东签到
 hifiti = switch,true,type=boolean,tag=HiFiTi签到
+bilibili = switch,true,type=boolean,tag=B站大会员积分签到
 
 [Script]
 # 签到汇总与战报（Paperclip summary，引用原脚本）
 cron ${summary_cron} then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/summary/summary.js", {${merge}, ${weibotalk}, ${cmcc}, ${unicom}, ${heybox}, ${baidunetdisk}, ${amap}, ${smzdm}, ${haidilao}}) with tag="签到汇总", timeout=60, enable=${merge}
 request if ${url} ~= /^http:\/\/1\.1\.1\.1\/checkin\/report(\?|$)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/summary/summary.js", {${weibotalk}, ${cmcc}, ${unicom}, ${heybox}, ${baidunetdisk}, ${amap}, ${smzdm}, ${haidilao}}) with tag="签到战报", timeout=10
-# 京东 / HiFiTi 签到
+# 京东 / HiFiTi / B站大会员 签到
 cron "5 8 * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-sign.js", {${merge}}) with timeout=30, tag="京东签到", enable=${jd}
 cron "10 8 * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/hifiti-sign.js", {${merge}}) with timeout=30, tag="HiFiTi签到", enable=${hifiti}
+cron "20 8 * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/bilibili-vip-sign.js", {${merge}}) with timeout=30, tag="B站大会员签到", enable=${bilibili}
 # Paperclip 8 个签到（引用原脚本）
 cron "15 8 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/baidunetdisk/baidunetdisk.js", {${merge}}) with tag="百度网盘成长值签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/baidunetdisk.png", enable=${baidunetdisk}
 cron "10 9 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js", {${merge}}) with tag="高德地图签到", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png", enable=${amap}
@@ -41,6 +43,7 @@ cron "20 8 * * *" then script("https://raw.githubusercontent.com/MaYIHEI/papercl
 # Cookie 抓取（抓取开关打开时才触发）
 request if ${url} ~= /^https:\/\/(api\.m|me-api|m)\.jd\.com\// then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-sign.js") with timeout=10, tag="京东抓取登录状态", enable=${capture}
 request if ${url} ~= /^https:\/\/(www\.)?hifiti\.com\// then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/hifiti-sign.js") with timeout=10, tag="HiFiTi抓取登录状态", enable=${capture}
+request if ${url} ~= /^https:\/\/api\.bilibili\.com\// then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/bilibili-vip-sign.js") with timeout=10, tag="B站抓取登录状态", enable=${capture}
 request if ${url} ~= /^https:\/\/api\.weibo\.cn\/2\/(statuses\/container_timeline_topicsub|page\/button)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/weibotalk/weibotalk.cookie.js") with tag="微博超话 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/weibo.png", requires_body=true, enable=${capture}
 request if ${url} ~= /^https:\/\/pan\.baidu\.com\/coins\/taskcenter\/signinlist/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/baidunetdisk/baidunetdisk.js") with tag="百度网盘 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/baidunetdisk.png", enable=${capture}
 response if ${url} ~= /^https:\/\/m5(-zb)?\.amap\.com\/ws\/yuece\/openapi\/activity\/current\/query/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/app/amap/amap.js") with tag="高德地图 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/amap.png", requires_body=true, enable=${capture}
@@ -56,4 +59,4 @@ request if ${url} ~= /^https:\/\/api\.xiaoheihe\.cn\/task\/sign_list/i then scri
 request if ${url} ~= /^https:\/\/superapp-public\.kiwa-tech\.com\/activity\/wxapp\/signin\/(query|querySite|querySwitch|queryFragment|signin)/i then script("https://raw.githubusercontent.com/MaYIHEI/paperclip/refs/heads/main/miniprogram/haidilao/haidilao.js") with tag="海底捞 Cookie", img_url="https://raw.githubusercontent.com/MaYIHEI/pin/refs/heads/main/app/haidilao.png", enable=${capture}
 
 [Mitm]
-hostname = api.weibo.cn, client.app.coc.10086.cn, clientaccess.10086.cn, h5.bj.10086.cn, m.client.10010.com, loginxhm.10010.com, loginxx.10010.com, api.xiaoheihe.cn, pan.baidu.com, m5.amap.com, m5-zb.amap.com, user-api.smzdm.com, superapp-public.kiwa-tech.com, api.m.jd.com, me-api.jd.com, m.jd.com, hifiti.com, www.hifiti.com
+hostname = api.weibo.cn, client.app.coc.10086.cn, clientaccess.10086.cn, h5.bj.10086.cn, m.client.10010.com, loginxhm.10010.com, loginxx.10010.com, api.xiaoheihe.cn, pan.baidu.com, m5.amap.com, m5-zb.amap.com, user-api.smzdm.com, superapp-public.kiwa-tech.com, api.m.jd.com, me-api.jd.com, m.jd.com, hifiti.com, www.hifiti.com, api.bilibili.com
