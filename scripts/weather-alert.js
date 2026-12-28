@@ -40,7 +40,7 @@
   function log(msg) { try { console.log('[天气预警] ' + msg); } catch (e) {} }
 
   function getJSON(url, cb) {
-    $httpClient.get({ url: url, headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15' }, timeout: 15 },
+    $httpClient.get({ url: url, headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15' } },
       function (error, response, body) {
         if (error) return cb(error);
         try { cb(null, JSON.parse(body)); }
