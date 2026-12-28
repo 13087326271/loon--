@@ -12,5 +12,5 @@ briefingNotify = switch,true,type=boolean,tag=晨间简报,desc=打开后每天�
 city = input,"东莞",type=string,tag=城市,desc=默认东莞，可改其他城市名
 
 [Script]
-cron "*/30 * * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/weather-alert.js", {${alertNotify}, ${briefingNotify}, ${city}}) with timeout=30, tag="天气预警检查", enable=${alertNotify}
-cron "0 7 * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/weather-alert.js", {${alertNotify}, ${briefingNotify}, ${city}}) with timeout=30, tag="晨间天气简报", enable=${briefingNotify}
+cron "*/30 * * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/weather-alert.js?v=2", {${alertNotify}, ${briefingNotify}, ${city}}) with timeout=30, tag="天气预警检查", enable=${alertNotify}
+cron "0 7 * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/weather-alert.js?v=2", {${alertNotify}, ${briefingNotify}, ${city}}) with timeout=30, tag="晨间天气简报", enable=${briefingNotify}
