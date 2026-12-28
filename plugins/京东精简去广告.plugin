@@ -1,15 +1,14 @@
 #!name = 京东精简去广告
-#!desc = 京东 App 精简去广告：拦截广告/日志域名、清理开屏弹窗与推广楼层，并每天 8:05 自动签到领京豆。首次使用请打开一次京东 App 抓取登录状态（仅存手机本地）。
+#!desc = 京东 App 精简去广告：拦截广告/日志域名、清理开屏弹窗与推广楼层。签到已移至「签到合集」插件。
 #!author = Muse
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-25
-#!tag = 京东,去广告,签到
+#!tag = 京东,去广告
 #!type = normal
 
 [Argument]
 cleanAds = switch,true,type=boolean,tag=去广告,desc=清理响应中的广告字段并拦截广告域名
 cleanFloors = switch,true,type=boolean,tag=精简推广楼层,desc=清理弹窗、开屏与推广楼层字段
-signNotify = switch,true,type=boolean,tag=签到提醒,desc=签到成功或已签到时发送通知（失败始终通知）
 
 [Rule]
 # 京东广告投放与联盟域名（已避开现有订阅已拦截的域名）
@@ -39,8 +38,6 @@ request if ${cleanAds} == true && ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\
 
 [Script]
 response if ${url} ~= /^https:\/\/api\.m\.jd\.com\// then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-clean.js", {${cleanAds}, ${cleanFloors}}) with enable=${cleanAds}, requires_body=true, timeout=10, tag="京东去广告"
-request if ${url} ~= /^https:\/\/(api\.m|me-api|m)\.jd\.com\// then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-sign.js", {${signNotify}}) with timeout=10, tag="京东抓取登录状态"
-cron "5 8 * * *" then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-sign.js", {${signNotify}}) with timeout=30, tag="京东签到"
 
 [Mitm]
-hostname = api.m.jd.com, me-api.jd.com, m.jd.com
+hostname = api.m.jd.com

@@ -12,6 +12,18 @@
   var STORE_KEY = 'hifiti_cookie_v1';
   var args = (typeof $argument === 'object' && $argument) ? $argument : {};
   var notifySuccess = args.signNotify !== false;
+
+  var mergeNotify = args.merge === true;
+  function report(s, msg) {
+    try {
+      var rec = { v: 1, t: Date.now(), name: 'HiFiTi', author: 'Muse', s: s, msg: msg || '' };
+      $persistentStore.write(JSON.stringify(rec), 'hifiti_status');
+      var reg = {};
+      try { reg = JSON.parse($persistentStore.read('checkin_registry') || '{}') || {}; } catch (e) {}
+      reg['hifiti_status'] = { name: 'HiFiTi', author: 'Muse' };
+      $persistentStore.write(JSON.stringify(reg), 'checkin_registry');
+    } catch (e) {}
+  }
   var UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 
   function notify(title, body) {
@@ -43,7 +55,8 @@
   var saved = null;
   try { saved = JSON.parse($persistentStore.read(STORE_KEY) || 'null'); } catch (e) {}
   if (!saved || !saved.bbs_token || !saved.bbs_sid) {
-    notify('HiFiTi 签到', '还没有 HiFiTi 登录状态，请保持 Loon 开启，用 Safari 打开 hifiti.com 登录一次，脚本会自动抓取，之后每天 8:10 签到。');
+    report('cookie', '还没有登录状态，打开 hifiti.com 重抓');
+    if (!mergeNotify) notify('HiFiTi 签到', '还没有 HiFiTi 登录状态，请保持 Loon 开启，用 Safari 打开 hifiti.com 登录一次，脚本会自动抓取，之后每天 8:10 签到。');
     $done();
     return;
   }
@@ -116,20 +129,23 @@
   $httpClient.post(options, function (error, response, body) {
     try {
       if (error) {
-        notify('HiFiTi 签到失败', '网络请求失败，请检查网络后手动打开 hifiti.com 签到。');
+        report('fail', '网络请求失败');
+        if (!mergeNotify) notify('HiFiTi 签到失败', '网络请求失败，请检查网络后手动打开 hifiti.com 签到。');
         return $done();
       }
       var data = null;
       try { data = JSON.parse(body); } catch (e) {}
       if (!data) {
-        notify('HiFiTi 签到失败', '接口返回异常（登录状态可能已失效），请打开 hifiti.com 重新登录一次。');
+        report('cookie', '接口返回异常，登录状态可能已失效');
+        if (!mergeNotify) notify('HiFiTi 签到失败', '接口返回异常（登录状态可能已失效），请打开 hifiti.com 重新登录一次。');
         return $done();
       }
       var msg = String(data.message || '');
       if (String(data.code) === '0') {
         var gain = parseTodayGain(data, msg);
         return fetchBalance(function (bal) {
-          if (notifySuccess) {
+          report('ok', (gain !== null ? ('+' + gain + ' 金币') : (msg || '签到成功')) + (bal !== null ? ('，总金币 ' + bal) : ''));
+          if (notifySuccess && !mergeNotify) {
             var parts = [];
             if (gain !== null) parts.push('今日获得 ' + gain + ' 金币');
             else if (msg) parts.push(msg);
@@ -141,20 +157,24 @@
       }
       if (/已经签过|已签到|重复签到/.test(msg)) {
         return fetchBalance(function (bal) {
-          if (notifySuccess) {
+          report('ok', '今日已签' + (bal !== null ? ('，总金币 ' + bal) : ''));
+          if (notifySuccess && !mergeNotify) {
             notify('HiFiTi 签到', '今天已经签过啦' + (bal !== null ? ('，当前总金币 ' + bal) : '') + '。');
           }
           $done();
         });
       }
       if (/登录|未登录|失效|过期/.test(msg)) {
-        notify('HiFiTi 签到失败', 'HiFiTi 登录状态已失效，请打开 hifiti.com 重新登录一次（不要点退出登录）。');
+        report('cookie', '登录状态已失效，打开 hifiti.com 重抓');
+        if (!mergeNotify) notify('HiFiTi 签到失败', 'HiFiTi 登录状态已失效，请打开 hifiti.com 重新登录一次（不要点退出登录）。');
         return $done();
       }
-      notify('HiFiTi 签到', '签到结果不明确' + (msg ? ('：' + msg) : '') + '，建议打开 hifiti.com 确认。');
+      report('fail', '结果不明确' + (msg ? ('：' + msg) : ''));
+      if (!mergeNotify) notify('HiFiTi 签到', '签到结果不明确' + (msg ? ('：' + msg) : '') + '，建议打开 hifiti.com 确认。');
       $done();
     } catch (e) {
-      notify('HiFiTi 签到失败', '脚本处理异常，请手动打开 hifiti.com 签到。');
+      report('fail', '脚本处理异常');
+      if (!mergeNotify) notify('HiFiTi 签到失败', '脚本处理异常，请手动打开 hifiti.com 签到。');
       $done();
     }
   });

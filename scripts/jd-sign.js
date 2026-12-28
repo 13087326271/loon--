@@ -7,6 +7,18 @@
   var args = (typeof $argument === 'object' && $argument) ? $argument : {};
   var notifySuccess = args.signNotify !== false;
 
+  var mergeNotify = args.merge === true;
+  function report(s, msg) {
+    try {
+      var rec = { v: 1, t: Date.now(), name: '京东', author: 'Muse', s: s, msg: msg || '' };
+      $persistentStore.write(JSON.stringify(rec), 'jd_status');
+      var reg = {};
+      try { reg = JSON.parse($persistentStore.read('checkin_registry') || '{}') || {}; } catch (e) {}
+      reg['jd_status'] = { name: '京东', author: 'Muse' };
+      $persistentStore.write(JSON.stringify(reg), 'checkin_registry');
+    } catch (e) {}
+  }
+
   function notify(title, body) {
     try { $notification.post(title, '', body); } catch (e) {}
   }
@@ -51,7 +63,8 @@
   var saved = null;
   try { saved = JSON.parse($persistentStore.read(STORE_KEY) || 'null'); } catch (e) {}
   if (!saved || !saved.pt_key || !saved.pt_pin) {
-    notify('京东签到', '还没有京东登录状态，请打开一次京东 App，脚本会自动抓取，之后每天 8:05 签到。');
+    report('cookie', '还没有登录状态，打开京东 App 重抓');
+    if (!mergeNotify) notify('京东签到', '还没有京东登录状态，请打开一次京东 App，脚本会自动抓取，之后每天 8:05 签到。');
     $done();
     return;
   }
@@ -71,13 +84,15 @@
   $httpClient.get(options, function (error, response, body) {
     try {
       if (error) {
-        notify('京东签到失败', '网络请求失败，请检查网络后手动打开京东签到。');
+        report('fail', '网络请求失败');
+        if (!mergeNotify) notify('京东签到失败', '网络请求失败，请检查网络后手动打开京东签到。');
         return $done();
       }
       var data = null;
       try { data = JSON.parse(body); } catch (e) {}
       if (!data) {
-        notify('京东签到失败', '接口返回异常（可能接口已变化），请手动打开京东签到。');
+        report('fail', '接口返回异常');
+        if (!mergeNotify) notify('京东签到失败', '接口返回异常（可能接口已变化），请手动打开京东签到。');
         return $done();
       }
       var code = data.code;
@@ -86,12 +101,14 @@
 
       // 登录失效
       if (code === '3' || code === 3 || /登录|未登录|失效|过期/.test(msg)) {
-        notify('京东签到失败', '京东登录状态已失效，请打开一次京东 App 重新抓取。');
+        report('cookie', '登录状态已失效，打开京东 App 重抓');
+        if (!mergeNotify) notify('京东签到失败', '京东登录状态已失效，请打开一次京东 App 重新抓取。');
         return $done();
       }
       // 已签到
       if (d.status === '2' || d.status === 2 || /已签到|已经签到|重复签到/.test(msg)) {
-        if (notifySuccess) notify('京东签到', '今天已经签到过了。');
+        report('ok', '今日已签');
+        if (notifySuccess && !mergeNotify) notify('京东签到', '今天已经签到过了。');
         return $done();
       }
       // 签到成功，尝试取京豆数（容错多种结构）
@@ -103,15 +120,18 @@
           beans = beanAward.beanCount != null ? beanAward.beanCount :
                   (d.beanCount != null ? d.beanCount : null);
         } catch (e) {}
-        if (notifySuccess) {
+        report('ok', beans != null ? ('+' + beans + ' 京豆') : '签到成功');
+        if (notifySuccess && !mergeNotify) {
           notify('京东签到成功', beans != null ? ('获得 ' + beans + ' 京豆。') : '签到完成，京豆已到账。');
         }
         return $done();
       }
-      notify('京东签到', '签到结果不明确' + (msg ? ('：' + msg) : '') + '，建议打开京东确认。');
+      report('fail', '结果不明确' + (msg ? ('：' + msg) : ''));
+      if (!mergeNotify) notify('京东签到', '签到结果不明确' + (msg ? ('：' + msg) : '') + '，建议打开京东确认。');
       $done();
     } catch (e) {
-      notify('京东签到失败', '脚本处理异常，请手动打开京东签到。');
+      report('fail', '脚本处理异常');
+      if (!mergeNotify) notify('京东签到失败', '脚本处理异常，请手动打开京东签到。');
       $done();
     }
   });
