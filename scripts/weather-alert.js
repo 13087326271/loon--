@@ -1,90 +1,70 @@
-// 东莞天气预警 + 晨间简报 v1.0
+// 东莞天气预警 + 晨间简报 + 突变提醒 v1.1
 // 数据源：晴川观象 Playground 免登录接口（meteo.weishenai.cn）
-//   预警：GET /api/open-api/playground/warnings?city=东莞
-//   天气：GET /api/open-api/playground/weather?city=东莞&days=7&hours=24
-// 触发：cron 每 30 分钟查预警；每天 07:00 晨间简报（同一脚本，按时间+日期去重区分）。
-// 手动测试：$argument 传 "alert" 强制查预警，传 "briefing" 强制发简报。
-// 去重状态只存手机本地 $persistentStore，无 cookie、无 key、无 MITM。
+// 触发：每30分钟查预警；每天07:00简报；每小时突变检查。
+// 手动测试：$argument 传 "alert"/"briefing"/"change" 强制对应模式。
+// 状态只存手机本地 $persistentStore，无 cookie、无 key、无 MITM。
 (function () {
   var STORE_KEY = 'weather_alert_state_v1';
   var BRIEF_KEY = 'weather_briefing_day_v1';
-
-  // ---- 参数解析：插件传对象，手动运行可传字符串/JSON ----
-  var args = {};
-  var forceMode = '';
+  var CHANGE_KEY = 'weather_change_state_v1';
+  var args = {}, forceMode = '';
   try {
     if (typeof $argument === 'object' && $argument) args = $argument;
     else if (typeof $argument === 'string' && $argument) {
       var s = $argument.trim();
-      if (s === 'alert' || s === 'briefing') forceMode = s;
+      if (s === 'alert' || s === 'briefing' || s === 'change') forceMode = s;
       else { try { args = JSON.parse(s) || {}; } catch (e) {} }
     }
   } catch (e) {}
-  if (args.mode === 'alert' || args.mode === 'briefing') forceMode = args.mode;
-
+  if (args.mode) forceMode = args.mode;
   var city = (typeof args.city === 'string' && args.city.trim()) ? args.city.trim() : '东莞';
-  var alertNotify = args.alertNotify !== false && args.alertNotify !== 'false';
-  var briefingNotify = args.briefingNotify !== false && args.briefingNotify !== 'false';
-
+  function sw(v) { return v !== false && v !== 'false'; }
+  var alertNotify = sw(args.alertNotify), briefingNotify = sw(args.briefingNotify), changeNotify = sw(args.changeNotify);
   var now = new Date();
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   var todayStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
-  var isBriefingTime = now.getHours() === 7 && now.getMinutes() < 30;
-  var wantBriefing = forceMode === 'briefing' ||
-    (forceMode !== 'alert' && briefingNotify && isBriefingTime &&
-      $persistentStore.read(BRIEF_KEY) !== todayStr);
-
-  function notify(title, subtitle, body) {
-    try { $notification.post(title, subtitle || '', body || ''); } catch (e) {}
+  var mode = forceMode;
+  if (!mode) {
+    if (briefingNotify && now.getHours() === 7 && now.getMinutes() < 30 && $persistentStore.read(BRIEF_KEY) !== todayStr) mode = 'briefing';
+    else if (now.getMinutes() >= 3 && now.getMinutes() <= 10) mode = 'change';
+    else mode = 'alert';
   }
-  function log(msg) { try { console.log('[天气预警] ' + msg); } catch (e) {} }
-
+  function notify(t, sub, body) { try { $notification.post(t, sub || '', body || ''); } catch (e) {} }
+  function log(m) { try { console.log('[天气] ' + m); } catch (e) {} }
   function getJSON(url, cb) {
     $httpClient.get({ url: url, headers: { 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15' } },
       function (error, response, body) {
         if (error) return cb(error);
-        try { cb(null, JSON.parse(body)); }
-        catch (e) { cb(new Error('JSON 解析失败')); }
+        try { cb(null, JSON.parse(body)); } catch (e) { cb(new Error('JSON解析失败')); }
       });
   }
-
   var encCity = encodeURIComponent(city);
   var warningsUrl = 'https://meteo.weishenai.cn/api/open-api/playground/warnings?city=' + encCity;
   var weatherUrl = 'https://meteo.weishenai.cn/api/open-api/playground/weather?city=' + encCity + '&days=7&hours=24';
+  function fmtTemp(v) { return (v == null) ? '--' : (Math.round(v * 10) / 10) + '°C'; }
 
-  // ---- 预警去重：key = adcode + type；新预警/等级升级才通知，解除通知一次 ----
   function checkWarnings(warnings, silent) {
     var prev = {};
     try { prev = JSON.parse($persistentStore.read(STORE_KEY) || '{}') || {}; } catch (e) {}
-    var next = {};
-    var msgs = [];
+    var next = {}, msgs = [];
     (warnings || []).forEach(function (w) {
       var key = (w.adcode || city) + '|' + (w.type || w.title || '');
       var sev = typeof w.severity === 'number' ? w.severity : 0;
       next[key] = { id: w.id || '', level: w.level || '', severity: sev, title: w.title || '', type: w.type || '' };
       var old = prev[key];
-      if (!old) {
-        msgs.push({ title: '⚠️ ' + city + (w.type || '') + (w.level || '') + '预警', body: (w.description || w.title || '') });
-      } else if (sev > (old.severity || 0)) {
-        msgs.push({ title: '⚠️ ' + city + (w.type || '') + '预警升级为' + (w.level || ''), body: (w.description || w.title || '') });
-      }
+      if (!old) msgs.push({ title: '⚠️ ' + city + (w.type || '') + (w.level || '') + '预警', body: w.description || w.title || '' });
+      else if (sev > (old.severity || 0)) msgs.push({ title: '⚠️ ' + city + (w.type || '') + '预警升级为' + (w.level || ''), body: w.description || w.title || '' });
     });
     Object.keys(prev).forEach(function (key) {
-      if (!next[key]) {
-        msgs.push({ title: '✅ ' + city + (prev[key].type || '') + '预警已解除', body: '此前发布的' + (prev[key].type || '') + (prev[key].level || '') + '预警信号已解除。' });
-      }
+      if (!next[key]) msgs.push({ title: '✅ ' + city + (prev[key].type || '') + '预警已解除', body: '此前发布的' + (prev[key].type || '') + (prev[key].level || '') + '预警信号已解除。' });
     });
     $persistentStore.write(JSON.stringify(next), STORE_KEY);
     if (!silent) msgs.forEach(function (m) { notify(m.title, '', m.body); });
     return msgs.length;
   }
 
-  function fmtTemp(v) { return (v === undefined || v === null) ? '--' : (Math.round(v * 10) / 10) + '°C'; }
-
   function sendBriefing(data) {
-    var n = data.now || {};
-    var daily = data.daily || [];
-    var today = null;
+    var n = data.now || {}, daily = data.daily || [], today = null;
     for (var i = 0; i < daily.length; i++) if (daily[i].date === todayStr) { today = daily[i]; break; }
     if (!today) today = daily[0] || {};
     var lines = [];
@@ -93,44 +73,91 @@
       (n.humidity != null ? '，湿度 ' + Math.round(n.humidity) + '%' : ''));
     lines.push('今日 ' + (today.text || '') + ' ' + fmtTemp(today.temp_min) + ' ~ ' + fmtTemp(today.temp_max) +
       (today.wind_dir ? '，' + today.wind_dir + (today.wind_scale || '') : '') +
-      (today.precipitation > 0 ? '，降水约 ' + today.precipitation + 'mm' : ''));
+      (today.precipitation > 0 ? '，降水约 ' + today.precipitation + 'mm' : '，基本无降水') +
+      (today.sunrise ? '，日出 ' + today.sunrise + ' 日落 ' + today.sunset : ''));
+    var keyHours = [8, 12, 18, 21], parts = [];
+    (data.hourly || []).forEach(function (h) {
+      var m = /T(\d{2}):/.exec(h.time || '');
+      if (m && h.time.indexOf(todayStr) === 0 && keyHours.indexOf(parseInt(m[1], 10)) >= 0)
+        parts.push(m[1] + '时 ' + fmtTemp(h.temp) + (h.text || '') + (h.precipitation > 0 ? ' 降水' + h.precipitation + 'mm' : ''));
+    });
+    if (parts.length) lines.push('逐时：' + parts.join('；'));
     var warnings = data.warnings || [];
-    if (warnings.length) {
-      warnings.forEach(function (w) {
-        lines.push('⚠️ ' + (w.type || '') + (w.level || '') + '预警：' + (w.description || w.title || ''));
-      });
-    } else lines.push('当前无生效预警。');
+    if (warnings.length) warnings.forEach(function (w) { lines.push('⚠️ ' + (w.type || '') + (w.level || '') + '预警：' + (w.description || w.title || '')); });
+    else lines.push('当前无生效预警。');
     var idx = {};
     (data.indices || []).forEach(function (x) { idx[x.id] = x; });
     if (idx.dressing) lines.push('👕 穿衣「' + idx.dressing.level + '」' + (idx.dressing.advice || ''));
     if (idx.umbrella) lines.push('☂️ 带伞「' + idx.umbrella.level + '」' + (idx.umbrella.advice || ''));
+    if (idx.uv) lines.push('🧴 防晒「' + idx.uv.level + '」' + (idx.uv.advice || ''));
     notify('🌤️ ' + city + '晨间天气简报', todayStr, lines.join('\n'));
     $persistentStore.write(todayStr, BRIEF_KEY);
-    log('简报已发送：' + lines.join(' | '));
+    log('简报已发送');
   }
 
-  // ---- 主流程 ----
-  if (wantBriefing) {
+  function checkChange(data) {
+    var n = data.now || {}, hourly = data.hourly || [];
+    var state = {};
+    try { state = JSON.parse($persistentStore.read(CHANGE_KEY) || '{}') || {}; } catch (e) {}
+    var cutoff = Date.now() - 48 * 3600 * 1000;
+    Object.keys(state).forEach(function (k) { if (state[k] < cutoff) delete state[k]; });
+    var msgs = [];
+    function once(key, title, body) { if (!state[key]) { state[key] = Date.now(); msgs.push({ title: title, body: body }); } }
+    var next3 = hourly.slice(1, 4), next6 = hourly.slice(1, 7);
+    // 未来3小时开始下雨
+    if (!(n.precipitation > 0)) {
+      for (var i = 0; i < next3.length; i++) {
+        var h = next3[i];
+        if (h.precipitation >= 0.1 || h.weather_code >= 51) {
+          once('rain|' + h.time, '🌧️ ' + city + '未来3小时有雨', h.time.slice(11, 16) + ' 起' + (h.text || '降雨') + '，降水约 ' + (h.precipitation || 0) + 'mm，出门记得带伞。');
+          break;
+        }
+      }
+    }
+    // 气温骤降≥5度（未来6小时最低 vs 现在）
+    if (n.temp != null && next6.length) {
+      var minH = next6[0];
+      next6.forEach(function (h) { if (h.temp < minH.temp) minH = h; });
+      if (n.temp - minH.temp >= 5)
+        once('cold|' + todayStr + '|' + minH.time, '🥶 ' + city + '气温骤降', '现在 ' + fmtTemp(n.temp) + '，' + minH.time.slice(11, 16) + ' 降至 ' + fmtTemp(minH.temp) + '，降幅约 ' + Math.round((n.temp - minH.temp) * 10) / 10 + '°C，注意添衣。');
+    }
+    // 风力增强（未来3小时达6级，或比现在升≥3级且达5级）
+    if (next3.length) {
+      var maxW = next3[0];
+      next3.forEach(function (h) { if ((h.wind_scale_num || 0) > (maxW.wind_scale_num || 0)) maxW = h; });
+      var cur = n.wind_scale_num || 0, mx = maxW.wind_scale_num || 0;
+      if (mx >= 6 || (mx >= 5 && mx - cur >= 3))
+        once('wind|' + maxW.time, '💨 ' + city + '风力增强', maxW.time.slice(11, 16) + ' ' + (maxW.wind_dir || '') + (maxW.wind_scale || '') + '，注意防风。');
+    }
+    $persistentStore.write(JSON.stringify(state), CHANGE_KEY);
+    if (changeNotify || forceMode === 'change') msgs.forEach(function (m) { notify(m.title, '', m.body); });
+    log('突变检查完成，本次通知 ' + msgs.length + ' 条');
+    return msgs.length;
+  }
+
+  if (mode === 'briefing') {
     getJSON(weatherUrl, function (err, data) {
       if (err || !data || !data.now) {
-        log('简报获取失败：' + (err && err.message || err || '无数据'));
+        log('简报获取失败');
         if (forceMode === 'briefing') notify('🌤️ ' + city + '晨间天气简报', '', '获取天气失败，请稍后重试。');
         return $done();
       }
-      // 简报里已包含预警，同时同步去重状态，避免 7 点重复弹预警通知
       checkWarnings(data.warnings || [], true);
       sendBriefing(data);
       $done();
     });
+  } else if (mode === 'change') {
+    getJSON(weatherUrl, function (err, data) {
+      if (err || !data || !data.now) { log('突变检查获取失败'); return $done(); }
+      checkWarnings(data.warnings || [], !alertNotify);
+      checkChange(data);
+      $done();
+    });
   } else {
     getJSON(warningsUrl, function (err, data) {
-      if (err || !data || !Array.isArray(data.warnings)) {
-        log('预警检查失败：' + (err && err.message || err || '无数据'));
-        return $done();
-      }
+      if (err || !data || !Array.isArray(data.warnings)) { log('预警检查失败'); return $done(); }
       var count = checkWarnings(data.warnings, !alertNotify && forceMode !== 'alert');
-      log('预警检查完成：当前生效 ' + data.warnings.length + ' 条，本次通知 ' +
-        ((alertNotify || forceMode === 'alert') ? count : 0) + ' 条');
+      log('预警检查完成：生效 ' + data.warnings.length + ' 条，通知 ' + count + ' 条');
       $done();
     });
   }
