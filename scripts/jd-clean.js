@@ -1,5 +1,6 @@
 // 京东精简去广告 - http-response 脚本
 // 保守清理 api.m.jd.com JSON 响应中的广告/推广/弹窗字段。
+// 规律（2026-12-29 学）：保留成功信封、只清空广告列表；删字段/返回 {} 会被 App 判接口异常并回退缓存开屏。
 // 解析失败或结构异常时原样放行，绝不影响正常功能。
 (function () {
   var args = (typeof $argument === 'object' && $argument) ? $argument : {};
@@ -64,8 +65,22 @@
       for (var key in node) {
         if (!Object.prototype.hasOwnProperty.call(node, key)) continue;
         var lower = key.toLowerCase();
-        if (cleanAds && AD_KEYS[lower]) continue;
-        if (cleanFloors && FLOOR_KEYS[lower]) continue;
+        if ((cleanAds && AD_KEYS[lower]) || (cleanFloors && FLOOR_KEYS[lower])) {
+          // 保留键与类型，只清空内容：数组->[]，对象->{}(保留其信封键)，字符串->""，数字->0
+          var v = node[key];
+          if (Array.isArray(v)) result[key] = [];
+          else if (v && typeof v === 'object') {
+            var kept = {};
+            for (var k2 in v) {
+              if (/^(code|msg|message|status|success|resultcode|errcode|errorcode)$/i.test(k2)) kept[k2] = v[k2];
+            }
+            result[key] = kept;
+          }
+          else if (typeof v === 'string') result[key] = '';
+          else if (typeof v === 'number') result[key] = 0;
+          else result[key] = v;
+          continue;
+        }
         result[key] = walk(node[key], depth + 1);
       }
       return result;
