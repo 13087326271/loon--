@@ -7,4 +7,4 @@
 #!type = normal
 
 [Script]
-generic script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/flow-info.min.js, tag=订阅流量, timeout=30, argument=[sub=2,3,Kitty%20Network]
+generic script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/flow-info.min.js, tag=订阅流量, img-url=chart.bar.fill.system, timeout=30, enable=true, argument=[sub=2,3,Kitty%20Network]
