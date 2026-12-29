@@ -56,8 +56,8 @@
       req(node, "https://www.youtube.com/premium", function (e, st, d, ms) {
         if (e || st !== 200) return done({ ok: -1, text: "✗不通", ms: ms });
         var m = d.match(/"gl":"([A-Z]{2})"/);
-        if (/Premium is not available in your country/i.test(d)) return done({ ok: 0, text: "✗无Premium" + (m ? m[1] : ""), ms: ms });
-        done({ ok: 1, text: "✓" + (m ? m[1] : ""), ms: ms });
+        // 页面脚本里含各地区文案, 锁区短语会误报(实测美国节点触发), 只报落地地区
+        done({ ok: m ? 1 : 0, text: m ? "✓" + m[1] : "△地区未知", ms: ms });
       });
     } },
     gemini: { label: "Gemini", run: function (node, done) {
