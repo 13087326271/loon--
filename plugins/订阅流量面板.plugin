@@ -1,0 +1,10 @@
+#!name = 订阅流量面板
+#!desc = [v2026.12.29] Sub-Store 官方 flow-info 面板，逐行显示订阅 2、3、Kitty Network 的已用/总量/剩余/到期，不合并。需先装 Sub-Store 插件且三条单订阅已在 Sub-Store 中。无规则、无 MITM。
+#!author = Muse
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-29
+#!tag = Sub-Store,流量,面板
+#!type = normal
+
+[Script]
+generic script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/flow-info.min.js, tag=订阅流量, timeout=30, argument=[sub=2,3,Kitty%20Network]
