@@ -7,4 +7,4 @@
 #!type = normal
 
 [Script]
-generic then script("https://github.com/sub-store-org/Sub-Store/releases/latest/download/flow-info.min.js", "sub=2,3,Kitty%20Network") with tag="订阅流量", img_url="chart.bar.fill.system", timeout=30
+generic then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/flow-info.min.js", "sub=2,3,Kitty%20Network") with tag="订阅流量", img_url="chart.bar.fill.system", timeout=30
