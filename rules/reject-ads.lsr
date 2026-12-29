@@ -1,0 +1,20 @@
+# reject-ads.lsr
+# Ad/telemetry domains, subscribe with REJECT policy, place before WeChat
+# Policy is assigned in Loon when subscribing; rules carry no policy.
+
+DOMAIN-SUFFIX,roiplusad.com
+DOMAIN,mkt-advertisement.tuhu.cn
+DOMAIN,apple.comscoreresearch.com
+DOMAIN,advertising.apple.com
+DOMAIN,metrics.apple.com
+DOMAIN-SUFFIX,tagtic.cn
+DOMAIN,market.178.com
+DOMAIN,tuiguang.178.com
+DOMAIN,wetelemetry.weixin.qq.com
+DOMAIN,adeventtracker.spotify.com
+DOMAIN,ads.spotify.com
+DOMAIN,adstudio.spotify.com
+DOMAIN-SUFFIX,spotifyads.com
+DOMAIN-SUFFIX,gravity-engine.com
+DOMAIN-SUFFIX,datanexus.qq.com
+DOMAIN,report-online.sh.wxgateway.com
