@@ -1,5 +1,5 @@
 #!name = 订阅流量面板
-#!desc = [v2026.12.29] Sub-Store 官方 flow-info 面板，逐行显示订阅 2、3、Kitty Network 的已用/总量/剩余/到期，不合并。需先装 Sub-Store 插件且三条单订阅已在 Sub-Store 中。无规则、无 MITM。
+#!desc = [v2026.12.29.2] Sub-Store 官方 flow-info 面板，逐行显示订阅 2、3、Kitty Network 的已用/总量/剩余/到期，不合并。需先装 Sub-Store 插件且三条单订阅已在 Sub-Store 中。无规则、无 MITM。
 #!author = Muse
 #!loon_version = 3.5.1(983)
 #!date = 2026-12-29
@@ -7,4 +7,4 @@
 #!type = normal
 
 [Script]
-generic then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/substore-flow-notify.js", "sub=2,3,Kitty%20Network") with tag="订阅流量", img_url="chart.bar.fill.system", timeout=30
+generic then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/substore-flow-notify.js?v=202612291330", "sub=2,3,Kitty%20Network") with tag="订阅流量", img_url="chart.bar.fill.system", timeout=30
