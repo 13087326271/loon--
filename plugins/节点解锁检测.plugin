@@ -7,5 +7,5 @@
 #!type = normal
 
 [Script]
-generic then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/unlock-check.js?v=202612291400", "mode=quick") with tag="解锁检测·快速", img_url="lock.open.fill.system", timeout=120
-generic then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/unlock-check.js?v=202612291400", "mode=all&services=gpt,nf") with tag="解锁检测·全量GPT+NF", img_url="lock.shield.fill.system", timeout=300
+generic then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/unlock-check.js?v=202612291410", "mode=quick") with tag="解锁检测·快速", img_url="lock.open.fill.system", timeout=120
+generic then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/unlock-check.js?v=202612291410", "mode=all&services=gpt,nf") with tag="解锁检测·全量GPT+NF", img_url="lock.shield.fill.system", timeout=300
