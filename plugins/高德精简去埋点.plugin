@@ -1,8 +1,8 @@
 #!name = 高德精简去埋点
-#!desc = 基于 2026-12-27 抓包记录：拦截高德统计埋点 adashx.ut.amap.com；awaken.amap.com（疑似推送唤醒）与 fp.amap.com（疑似设备指纹）为试拦，若出现推送异常、登录异常或风控提示，请禁用本插件或反馈。地图、导航、定位、瓦片、登录（passport）等核心域名不做任何改动；开屏/弹窗广告由可莉 Amap_remove_ads 处理，本插件只补埋点域名。
+#!desc = [v2026.12.29] 基于 2026-12-27 抓包记录：拦截高德统计埋点 adashx.ut.amap.com；awaken.amap.com（疑似推送唤醒）与 fp.amap.com（疑似设备指纹）为试拦，若出现推送异常、登录异常或风控提示，请禁用本插件或反馈。地图、导航、定位、瓦片、登录（passport）等核心域名不做任何改动；开屏/弹窗广告由可莉 Amap_remove_ads 处理，本插件只补埋点域名。
 #!author = Muse
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-27
+#!date = 2026-12-29
 #!tag = 高德,去埋点,精简
 #!type = normal
 
