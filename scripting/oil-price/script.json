@@ -1,0 +1,20 @@
+{
+  "author": {
+    "name": "Muse"
+  },
+  "color": "#FF9500",
+  "description": "China fuel prices by province with PetroChina/Sinopec/CNOOC cards and next price adjustment date. Default Guangdong (Dongguan).",
+  "entry": "index.tsx",
+  "icon": "fuelpump.fill",
+  "localizedDescriptions": {
+    "en": "Provincial fuel prices, brand cards and next adjustment date.",
+    "zh": "各省油价、三桶油挂牌价与下次调价日期。默认广东（东莞），可切换省份，支持主屏幕小组件。"
+  },
+  "localizedNames": {
+    "en": "Fuel Prices",
+    "zh": "油价查询"
+  },
+  "name": "油价查询",
+  "runInApp": true,
+  "version": "1.2.2"
+}

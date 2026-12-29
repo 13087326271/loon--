@@ -1,0 +1,20 @@
+{
+  "author": {
+    "name": "Muse"
+  },
+  "color": "#1C2126",
+  "description": "Battery v1.2 dark glass: iPhone ring + manual model + AirPods scan.",
+  "entry": "index.tsx",
+  "icon": "battery.100percent",
+  "localizedDescriptions": {
+    "en": "iPhone battery ring and AirPods battery via BLE advertisement scan.",
+    "zh": "手机电量环、充电状态，AirPods 电量靠蓝牙广播扫描缓存（10% 步进）。深色玻璃拟态，支持主屏幕小组件。"
+  },
+  "localizedNames": {
+    "en": "Battery",
+    "zh": "电量"
+  },
+  "name": "电量",
+  "runInApp": true,
+  "version": "1.2.0"
+}
