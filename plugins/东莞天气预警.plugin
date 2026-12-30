@@ -1,18 +1,19 @@
 #!name = 东莞天气预警
-#!desc = [v2026.12.29] 每 30 分钟检查气象预警，新预警/升级/解除才通知；每天早上 7 点天气简报（实时体感、高低温、逐时、预警、穿衣/带伞/防晒）；每小时突变提醒（未来3小时下雨、气温骤降≥5度、风力增强）。数据源：晴川观象免登录接口，无 MITM、无规则。
+#!desc = [v2026.12.30] 每 30 分钟检查气象预警，新预警/升级/解除才通知；每天早上 7 点天气+台风合并简报（实时体感、高低温、逐时、预警、穿衣/带伞/防晒、活跃台风）；每小时突变提醒（未来3小时下雨、气温骤降≥5度、风力增强）。原独立台风监测9点推送已并入晨间简报。数据源：晴川观象免登录接口+浙江水利台风接口，无 MITM、无规则。
 #!author = Muse
 #!loon_version = 3.5.1(983)
-#!date = 2026-12-29
-#!tag = 天气,预警,简报
+#!date = 2026-12-30
+#!tag = 天气,预警,简报,台风
 #!type = normal
 
 [Argument]
 alertNotify = switch,true,type=boolean,tag=预警推送,desc=打开后每 30 分钟查一次预警，新预警/升级/解除才通知
-briefingNotify = switch,true,type=boolean,tag=晨间简报,desc=打开后每天早上 7 点推送天气简报
+briefingNotify = switch,true,type=boolean,tag=晨间简报,desc=打开后每天早上 7 点推送天气+台风合并简报
 changeNotify = switch,true,type=boolean,tag=突变提醒,desc=打开后每小时检查，未来3小时下雨/气温骤降/风力增强才通知
+typhoonNotify = switch,true,type=boolean,tag=台风并入简报,desc=打开后晨间简报末尾附活跃台风信息，无台风显示一行
 city = input,"东莞",type=string,tag=城市,desc=默认东莞，可改其他城市名
 
 [Script]
-cron "*/30 * * * *" then script("https://raw.githubusercontent.com/AetherLoon/loon--/76f8aedd1a1bd63429a79c8be8f83e18529c141f/scripts/weather-alert.js", {${alertNotify}, ${briefingNotify}, ${changeNotify}, ${city}}) with timeout=30, tag="天气预警检查", enable=${alertNotify}
-cron "0 7 * * *" then script("https://raw.githubusercontent.com/AetherLoon/loon--/76f8aedd1a1bd63429a79c8be8f83e18529c141f/scripts/weather-alert.js", {${alertNotify}, ${briefingNotify}, ${changeNotify}, ${city}}) with timeout=30, tag="晨间天气简报", enable=${briefingNotify}
-cron "5 * * * *" then script("https://raw.githubusercontent.com/AetherLoon/loon--/76f8aedd1a1bd63429a79c8be8f83e18529c141f/scripts/weather-alert.js", {${alertNotify}, ${briefingNotify}, ${changeNotify}, ${city}}) with timeout=30, tag="天气突变检查", enable=${changeNotify}
+cron "*/30 * * * *" then script("https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/weather-alert.js", {${alertNotify}, ${briefingNotify}, ${changeNotify}, ${typhoonNotify}, ${city}}) with timeout=30, tag="天气预警检查", enable=${alertNotify}
+cron "0 7 * * *" then script("https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/weather-alert.js", {${alertNotify}, ${briefingNotify}, ${changeNotify}, ${typhoonNotify}, ${city}}) with timeout=60, tag="晨间天气台风简报", enable=${briefingNotify}
+cron "5 * * * *" then script("https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/weather-alert.js", {${alertNotify}, ${briefingNotify}, ${changeNotify}, ${typhoonNotify}, ${city}}) with timeout=30, tag="天气突变检查", enable=${changeNotify}
