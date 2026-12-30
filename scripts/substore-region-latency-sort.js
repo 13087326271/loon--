@@ -2,7 +2,7 @@
  * Sub-Store 地区内延迟排序脚本 v1.0.0 (2026-12-29)
  * 用途: 先按地区分组排序, 同地区内按延迟从低到高; 无延迟数据时按名称排
  * 用法: Sub-Store 组合订阅 -> 操作 -> 脚本操作 -> 远程链接
- * 链接: https://raw.githubusercontent.com/13087326271/loon--/main/scripts/substore-region-latency-sort.js
+ * 链接: https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/substore-region-latency-sort.js
  * 参数(可选, 以 # 开头):
  *   #limit=8   每地区只保留前 N 个 (默认不限制; 配合测活时保留最快的 N 个)
  * 顺序: 放在 availability 测活脚本之后 (测活写入 _latency 且自动隐藏超时节点),

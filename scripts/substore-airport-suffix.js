@@ -3,7 +3,7 @@
  * 用途: 在组合订阅里给每个节点名末尾追加来源机场名和协议
  * 例: 🇭🇰 香港 01 IPLC · Kitty Network · VLESS
  * 用法: Sub-Store 组合订阅 -> 操作 -> 脚本操作 -> 远程链接
- * 链接: https://raw.githubusercontent.com/13087326271/loon--/main/scripts/substore-airport-suffix.js
+ * 链接: https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/substore-airport-suffix.js
  * 参数(可选, 以 # 开头, & 连接):
  *   #notype        不追加协议, 只加机场名
  *   #sep=|         自定义分隔符 (默认 " · ", URL 里需自行编码特殊字符)

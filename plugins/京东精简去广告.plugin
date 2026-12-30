@@ -37,7 +37,7 @@ DOMAIN-SUFFIX,lk.jd.com,REJECT
 # 改由下方 jd-clean.js 响应脚本保留成功信封、只清空广告列表。
 
 [Script]
-response if ${url} ~= /^https:\/\/api\.m\.jd\.com\// then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/jd-clean.js", {${cleanAds}, ${cleanFloors}}) with enable=${cleanAds}, requires_body=true, timeout=10, tag="京东去广告"
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\// then script("https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/jd-clean.js", {${cleanAds}, ${cleanFloors}}) with enable=${cleanAds}, requires_body=true, timeout=10, tag="京东去广告"
 
 [Mitm]
 hostname = api.m.jd.com

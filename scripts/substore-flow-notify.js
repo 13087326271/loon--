@@ -7,7 +7,7 @@ function __finish(title, content) {
   $notification.post(title || '订阅流量', '', content || '无数据');
   $done();
 }
-$httpClient.get('https://raw.githubusercontent.com/13087326271/loon--/main/scripts/flow-info.min.js', function (err, resp, data) {
+$httpClient.get('https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/flow-info.min.js', function (err, resp, data) {
   if (err || !data) { __finish('订阅流量', '脚本下载失败'); return; }
   try {
     const $argument = __arg;

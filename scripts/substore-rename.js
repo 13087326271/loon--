@@ -4,7 +4,7 @@
  * 镜像来源: https://gist.githubusercontent.com/Xm798/3711f74d74807a4a7b759a8fbd8f0bab/raw/SubStoreRenamer.js
  * 原文件头标注更新日期: 2024-04-05
  * 用法: Sub-Store 组合订阅 -> 节点操作 -> 脚本操作 -> 链接
- * 示例: https://raw.githubusercontent.com/13087326271/loon--/main/scripts/substore-rename.js#out=zh&flag&nm&bl&blgd&one&blkey=GPT+NF
+ * 示例: https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/substore-rename.js#out=zh&flag&nm&bl&blgd&one&blkey=GPT+NF
  */
 /**
  * From https://raw.githubusercontent.com/Keywos/rule/main/rename.js

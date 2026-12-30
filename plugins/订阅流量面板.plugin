@@ -7,4 +7,4 @@
 #!type = normal
 
 [Script]
-generic then script("https://raw.githubusercontent.com/13087326271/loon--/main/scripts/substore-flow-notify.js?v=202612291330", "sub=2,3,Kitty%20Network") with tag="订阅流量", img_url="chart.bar.fill.system", timeout=30
+generic then script("https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/substore-flow-notify.js?v=202612291330", "sub=2,3,Kitty%20Network") with tag="订阅流量", img_url="chart.bar.fill.system", timeout=30
