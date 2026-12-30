@@ -1,0 +1,10 @@
+#!name = 台风监测
+#!desc = [v2026.12.30] 每天早上9点查活跃台风，有台风才通知（风速/移向/中心位置/气压/风力/风圈半径/参考位置/趋势），无台风静默。源自 QxScript XiaoMao 台风监测，Muse 修复 cron 语法与详情解析。数据源：浙江水利台风接口，无 MITM、无规则。
+#!author = Muse（原脚本 XiaoMao/QxScript）
+#!loon_version = 3.5.1(983)
+#!date = 2026-12-30
+#!tag = 天气,台风
+#!type = normal
+
+[Script]
+cron "0 9 * * *" then script("https://raw.githubusercontent.com/AetherLoon/loon--/main/scripts/typhoon-monitor.js") with timeout=60, tag="台风监测"
